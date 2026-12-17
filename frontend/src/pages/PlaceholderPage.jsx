@@ -1,0 +1,1 @@
+export default function PlaceholderPage({ title, description = 'This workspace is ready for the next phase.' }) { return <div className="page placeholder"><span>SalesIntel AI</span><h1>{title}</h1><p>{description}</p><div className="placeholder-art">This area is being prepared for your live data.</div></div>; }

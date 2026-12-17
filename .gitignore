@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+backend/salesintel.db*
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+tmp/
+.env
+.env.*
+!.env.example

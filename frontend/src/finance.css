@@ -1,0 +1,2 @@
+.finance-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.finance-filters{padding:0 0 18px;flex-wrap:wrap}.finance-filters label{font-size:12px;color:#777681;display:flex;align-items:center;gap:8px}@media(max-width:760px){.finance-grid{grid-template-columns:1fr;gap:10px}}
+.finance-overview{margin-top:28px}.finance-overview .panel-head{margin-bottom:14px}.finance-overview h3{font:700 15px Manrope;margin:0;color:#33323c}.finance-overview .panel-head p{font-size:11px;color:#9897a1;margin:5px 0 0}

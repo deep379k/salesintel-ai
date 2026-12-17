@@ -1,0 +1,7 @@
+import { useState } from 'react';
+import { API, apiFetch } from '../services/api';
+export default function Registration({ onBack }) {
+  const [username, setUsername] = useState(''), [password, setPassword] = useState(''), [message, setMessage] = useState('');
+  async function submit(event) { event.preventDefault(); try { const response = await apiFetch(`${API}/api/auth/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username,password}) }); const data = await response.json(); if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check your details.'); setPassword(''); setMessage(data.message); } catch (error) { setMessage(error.message); } }
+  return <div className="login-screen"><section className="lead-modal"><h1>Request an account</h1><p>Accounts require administrator approval. Approved users can add and change workspace data; administrators manage accounts and integrations.</p><form onSubmit={submit}><label>Username<input required minLength={3} maxLength={80} value={username} onChange={e=>setUsername(e.target.value)}/></label><label>Password<input required type="password" minLength={12} maxLength={256} value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary-button">Request access</button>{message && <p role="status">{message}</p>}</form><button className="text-button" onClick={onBack}>Back to sign in</button></section></div>;
+}
