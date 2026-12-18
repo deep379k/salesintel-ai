@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: salesintel-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: SALESINTEL_DB_ENGINE
+        value: mysql
+      - key: SALESINTEL_MYSQL_HOST
+        sync: false
+      - key: SALESINTEL_MYSQL_PORT
+        sync: false
+      - key: SALESINTEL_MYSQL_DATABASE
+        sync: false
+      - key: SALESINTEL_MYSQL_USER
+        sync: false
+      - key: SALESINTEL_MYSQL_PASSWORD
+        sync: false
+      - key: SALESINTEL_MYSQL_TLS
+        value: 'true'
+      - key: SALESINTEL_SECURE_COOKIES
+        value: 'true'
+      - key: SALESINTEL_DISABLE_SETUP
+        value: 'true'

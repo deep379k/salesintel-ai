@@ -28,7 +28,12 @@ class UserJourneyTest(unittest.TestCase):
                 self.assertEqual(guest.get('/api/leads').status_code, 200)
                 self.assertEqual(guest.post('/api/leads', json=lead).status_code, 401)
                 self.assertEqual(admin.post('/api/auth/setup', json=credentials).status_code, 201)
+                with patch.dict('os.environ', {'SALESINTEL_DISABLE_SETUP':'true'}):
+                    self.assertEqual(guest.post('/api/auth/setup', json={'username':'other', 'password':'another-password-123'}).status_code, 403)
                 self.assertEqual(admin.post('/api/auth/login', json=credentials).status_code, 200)
+                with patch.dict('os.environ', {'SALESINTEL_SECURE_COOKIES':'true'}):
+                    secure_login = guest.post('/api/auth/login', json=credentials)
+                    self.assertIn('Secure', secure_login.headers['set-cookie'])
                 self.assertEqual(viewer.post('/api/auth/register', json=new_user).status_code, 201)
                 self.assertEqual(viewer.post('/api/auth/login', json=new_user).status_code, 401)
                 requests = admin.get('/api/auth/admin/requests').json()

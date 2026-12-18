@@ -40,7 +40,12 @@ class MySQLConnection:
 def connection():
     if os.environ.get('SALESINTEL_DB_ENGINE') == 'mysql':
         import mysql.connector
-        db = mysql.connector.connect(host=os.environ.get('SALESINTEL_MYSQL_HOST', '127.0.0.1'), port=int(os.environ.get('SALESINTEL_MYSQL_PORT', '3306')), user=os.environ['SALESINTEL_MYSQL_USER'], password=os.environ['SALESINTEL_MYSQL_PASSWORD'], database=os.environ.get('SALESINTEL_MYSQL_DATABASE', 'salesintel_ai'), client_flags=[mysql.connector.ClientFlag.FOUND_ROWS])
+        mysql_options = dict(host=os.environ.get('SALESINTEL_MYSQL_HOST', '127.0.0.1'), port=int(os.environ.get('SALESINTEL_MYSQL_PORT', '3306')), user=os.environ['SALESINTEL_MYSQL_USER'], password=os.environ['SALESINTEL_MYSQL_PASSWORD'], database=os.environ.get('SALESINTEL_MYSQL_DATABASE', 'salesintel_ai'), client_flags=[mysql.connector.ClientFlag.FOUND_ROWS])
+        if os.environ.get('SALESINTEL_MYSQL_TLS', '').lower() == 'true':
+            mysql_options.update(ssl_verify_cert=True, ssl_verify_identity=True)
+            if os.environ.get('SALESINTEL_MYSQL_SSL_CA'):
+                mysql_options['ssl_ca'] = os.environ['SALESINTEL_MYSQL_SSL_CA']
+        db = mysql.connector.connect(**mysql_options)
         try:
             yield MySQLConnection(db)
             db.commit()

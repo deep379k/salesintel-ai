@@ -8,6 +8,7 @@ import hashlib
 import hmac
 import secrets
 import time
+import os
 from authentication.security import current_user, password_hash
 from integrations import google_oauth
 
@@ -62,6 +63,8 @@ def auth_status(request: Request):
 
 @router.post('/api/auth/setup', status_code=201)
 def setup(credentials: Credentials):
+    if os.environ.get('SALESINTEL_DISABLE_SETUP', '').lower() == 'true':
+        raise HTTPException(status_code=403, detail='Administrator setup is disabled')
     username = credentials.username.strip().lower()
     if len(username) < 3:
         raise HTTPException(status_code=422, detail='Username must be at least 3 characters')
@@ -83,7 +86,7 @@ def login(credentials: Credentials, response: Response):
         expires = int(time.time()) + 8 * 60 * 60
         db.execute('DELETE FROM sessions WHERE expires_at <= ?', (int(time.time()),))
         db.execute('INSERT INTO sessions VALUES (?, ?, ?)', (hashlib.sha256(token.encode()).hexdigest(), user['id'], expires))
-    response.set_cookie('salesintel_session', token, httponly=True, samesite='lax', max_age=8*60*60, path='/')
+    response.set_cookie('salesintel_session', token, httponly=True, secure=os.environ.get('SALESINTEL_SECURE_COOKIES', '').lower() == 'true', samesite='lax', max_age=8*60*60, path='/')
     return {'username':user['username'], 'role':user['role']}
 
 @router.post('/api/auth/logout')
