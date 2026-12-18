@@ -7,6 +7,7 @@ from getpass import getpass
 from pathlib import Path
 import secrets
 import mysql.connector
+import certifi
 from authentication.security import password_hash
 
 
@@ -19,7 +20,7 @@ def main():
     if not host or not user or not password:
         raise ValueError('Host, username and password are required.')
     db = mysql.connector.connect(host=host, port=port, database=database, user=user,
-                                 password=password, ssl_verify_cert=True, ssl_verify_identity=True)
+                                 password=password, ssl_ca=certifi.where(), ssl_verify_cert=True, ssl_verify_identity=True)
     try:
         with db.cursor() as cursor:
             schema = (Path(__file__).parent / 'database' / 'mysql_schema.sql').read_text(encoding='utf-8')
