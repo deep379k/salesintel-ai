@@ -101,7 +101,7 @@ def ask_assistant(payload: KnowledgeSearch):
     try:
         answer = answer_from_sources(payload.query, sources)
     except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError, OSError):
-        raise HTTPException(status_code=503, detail='Local model unavailable. Start Ollama and ensure llama3.2:3b is installed.')
+        raise HTTPException(status_code=503, detail='AI service is unavailable or its usage limit has been reached. Please try again later.')
     return {'answer': answer, 'sources': sources, 'message': None}
 
 @router.get('/api/assistant/workspace-summary')

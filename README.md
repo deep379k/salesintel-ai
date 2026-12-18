@@ -87,6 +87,8 @@ Open http://localhost:5180. Set up an administrator account before relying on ac
 
 The assistant uses Ollama at `127.0.0.1:11434` and retrieves saved notes through TF-IDF keyword matching. It may miss relevant material or generate incorrect answers; check the sources. PDF imports extract selectable text, up to 5 MB, 100 pages, and 50,000 characters. Scanned PDFs require OCR first; encrypted PDFs are not supported.
 
+For an optional hosted model, set `SALESINTEL_AI_PROVIDER=groq` and provide `GROQ_API_KEY` as a backend secret. The default model is `openai/gpt-oss-20b` and can be changed using `SALESINTEL_AI_MODEL`. Questions and retrieved excerpts are sent to Groq when this option is used. Free-tier availability and limits depend on the provider and account; never place the API key in frontend code or commit it.
+
 Follow-up reminders are in-app only, disabled by default, and require the backend to be running. No automatic email or customer messages are sent. Forecasts require sales in each of the last three completed months and are simple historical averages. Currency is not configured.
 
 ## Tests

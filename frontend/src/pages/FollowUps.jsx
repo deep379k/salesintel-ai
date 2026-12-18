@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { apiFetch } from '../services/api';
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+import { API, apiFetch } from '../services/api';
 async function request(path, options) { const response = await apiFetch(`${API}${path}`, options); if (!response.ok) { let message = 'Could not complete the request.'; try { const data = await response.json(); if (typeof data.detail === 'string') message = data.detail; } catch {} throw new Error(message); } return response.status === 204 ? null : response.json(); }
 const localDate = value => { const date = new Date(value); const pad = n => String(n).padStart(2, '0'); return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`; };
 export default function FollowUps({ leads, leadsLoading, leadsError, onNavigate }) {

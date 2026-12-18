@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { apiFetch } from '../services/api';
+import { API, apiFetch } from '../services/api';
 
 const statuses = ['New', 'Contacted', 'Qualified', 'Won', 'Lost'];
 function parseCSV(text) {
@@ -41,7 +41,7 @@ export default function DataImport({ refresh }) {
         return { name, company: get('company'), email: get('email'), status, value };
       });
       setChecking(true);
-      const response = await apiFetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/leads/import/preview`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({leads:parsed})});
+      const response = await apiFetch(`${API}/api/leads/import/preview`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({leads:parsed})});
       if (!response.ok) throw new Error('Could not check duplicates. Check your connection and try again.');
       const result = await response.json(); setRecords(parsed); setReasons(result.reasons);
     } catch (err) { setError(err.message || 'Could not read the CSV file.'); } finally { setChecking(false); }
@@ -49,7 +49,7 @@ export default function DataImport({ refresh }) {
   async function submit() {
     setSaving(true); setError('');
     try {
-      const response = await apiFetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/leads/import`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({leads:records}) });
+      const response = await apiFetch(`${API}/api/leads/import`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({leads:records}) });
       if (!response.ok) throw new Error('Import failed. Check the backend and try again.');
       const result = await response.json(); setMessage(`Imported ${result.imported} lead${result.imported === 1 ? '' : 's'}; skipped ${result.skipped} duplicate${result.skipped === 1 ? '' : 's'}.`); setRecords([]); setReasons([]); setFilename(''); document.getElementById('csv-file').value = ''; await refresh();
     } catch (err) { setError(err.message || 'Could not connect to the backend.'); } finally { setSaving(false); }
