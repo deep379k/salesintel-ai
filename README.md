@@ -1,15 +1,30 @@
 # SalesIntel AI
 
-SalesIntel AI is a local-first sales workspace for managing leads, customers, follow-ups, transactions, campaigns, and business notes. Its dashboard brings saved records together, and an optional local AI assistant answers questions from knowledge-base excerpts.
+SalesIntel AI is a sales workspace for small businesses to organize leads, customers, follow-ups, transactions, campaigns, and business notes. Its dashboard brings records together, while an optional AI assistant answers questions using excerpts from the knowledge base.
 
-> **Status:** Prototype for local use. Production security and deployment configuration are not complete. Do not expose it to an untrusted network yet.
+**[Open the live demo](https://salesintel-ai-4jqq.onrender.com/)** · [Features](#features) · [Screenshots](#screenshots) · [Run locally](#run-locally-on-windows) · [Security](#privacy-and-security)
+
+> **Status:** Publicly deployed prototype, not a production-hardened business system. Guests can read workspace data and ask AI questions. Use fictional or otherwise public data only.
+
+## Why SalesIntel AI?
+
+Small businesses can use a single workspace to see their pipeline, record sales and expenses, and organize follow-ups. The dashboard and simple analyses help surface information already in the records; they do not guarantee business growth, accounting accuracy, or future results.
+
+## How it works
+
+1. Add leads, customers, transactions, follow-ups, campaigns, and business notes using an approved account.
+2. Explore the overview and pipeline to understand the records and identify work that needs attention.
+3. Ask the assistant about saved knowledge notes; it retrieves matching excerpts and includes source references. Supported workspace questions use calculations from saved records.
+4. Review source records and results before making business decisions. Guests can view workspace records and use read-only features without signing in.
+
+The application uses React and Vite for the interface, FastAPI for its backend, and SQLite or MySQL-compatible storage. The hosted demo uses Render and TiDB Cloud; AI can run locally with Ollama or through a configured hosted provider.
 
 ## Features
 
 - Lead and customer records, sales pipeline, follow-up queue, and optional in-app reminders.
 - Recorded sales and expenses, simple reports, and an overview of the workspace.
 - Explainable rule-based lead readiness and a three-month sales baseline; these are not trained predictions.
-- Knowledge notes, text and PDF import, and a local Ollama assistant with source excerpts.
+- Knowledge notes, text and PDF import, and an assistant with source excerpts using local Ollama or a configured hosted provider.
 - Optional HubSpot contact preview/import and Gmail draft creation. Campaign records do not send messages.
 - Guests can view workspace data and use read-only AI features. Administrator-approved accounts can modify workspace records; administrators manage account approvals and integrations.
 
@@ -85,7 +100,9 @@ Open http://localhost:5180. Set up an administrator account before relying on ac
 
 ## AI and automation
 
-The assistant uses Ollama at `127.0.0.1:11434` and retrieves saved notes through TF-IDF keyword matching. It may miss relevant material or generate incorrect answers; check the sources. PDF imports extract selectable text, up to 5 MB, 100 pages, and 50,000 characters. Scanned PDFs require OCR first; encrypted PDFs are not supported.
+The assistant retrieves saved notes through keyword-based matching and uses a configured model to generate answers. It may miss relevant material or generate incorrect answers; check the sources. Local development defaults to Ollama at `127.0.0.1:11434`. PDF imports extract selectable text, up to 5 MB, 100 pages, and 50,000 characters. Scanned PDFs require OCR first; encrypted PDFs are not supported.
+
+For Cloudflare Workers AI, configure `SALESINTEL_AI_PROVIDER=cloudflare`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_AI_TOKEN` on the backend. Questions and retrieved excerpts are sent to Cloudflare. The free allowance is limited and provider terms can change; never commit credentials.
 
 For an optional hosted model, set `SALESINTEL_AI_PROVIDER=groq` and provide `GROQ_API_KEY` as a backend secret. The default model is `openai/gpt-oss-20b` and can be changed using `SALESINTEL_AI_MODEL`. Questions and retrieved excerpts are sent to Groq when this option is used. Free-tier availability and limits depend on the provider and account; never place the API key in frontend code or commit it.
 
@@ -114,7 +131,7 @@ frontend/  React and Vite user interface
 
 Guests can currently read saved leads, customers, transactions, and knowledge notes. Use only information appropriate for that audience. Never commit passwords, API keys, OAuth tokens, database files, or real customer exports. `.gitignore` excludes common local data and configuration files but is not a substitute for reviewing changes before publishing.
 
-Sessions and authentication are designed for a local prototype. HTTPS-only cookies, login abuse protection, production configuration, secret management, backups, and deployment review remain necessary. The initial administrator must be configured before public exposure. The local Ollama and MySQL addresses will not work automatically on a hosted service.
+Sessions and authentication are designed for a prototype. Before professional use, assess access control and privacy, add login abuse protection, manage secrets and backups, and review deployment security. The initial administrator must be configured before public exposure. The local Ollama and MySQL addresses will not work automatically on a hosted service.
 
 ### Passwords and access
 
