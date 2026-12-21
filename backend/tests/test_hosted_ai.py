@@ -19,4 +19,17 @@ class HostedAITest(unittest.TestCase):
         with patch.dict('os.environ', {'SALESINTEL_AI_PROVIDER': 'groq'}, clear=True):
             with self.assertRaises(ValueError): answer_from_sources('Hello', [])
 
+    def test_cloudflare_request_and_response(self):
+        response = BytesIO(json.dumps({'result': {'response': 'Five days [1]'}, 'success': True}).encode())
+        env = {'SALESINTEL_AI_PROVIDER': 'cloudflare', 'CLOUDFLARE_ACCOUNT_ID': 'a' * 32, 'CLOUDFLARE_AI_TOKEN': 'test-token'}
+        with patch.dict('os.environ', env, clear=True), patch('urllib.request.urlopen', return_value=response) as request:
+            result = answer_from_sources('Delivery?', [{'title': 'Shipping', 'snippet': 'Five days'}])
+        self.assertEqual(result, 'Five days [1]')
+        self.assertIn('/ai/run/@cf/google/gemma-4-26b-a4b-it', request.call_args.args[0].full_url)
+        self.assertEqual(request.call_args.args[0].get_header('Authorization'), 'Bearer test-token')
+
+    def test_cloudflare_missing_credentials(self):
+        with patch.dict('os.environ', {'SALESINTEL_AI_PROVIDER': 'cloudflare'}, clear=True):
+            with self.assertRaises(ValueError): answer_from_sources('Hello', [])
+
 if __name__ == '__main__': unittest.main()
